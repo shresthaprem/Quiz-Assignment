@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ICT & Cyber Security Quiz - Grade 11</title>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-main: #0f172a;
+            --bg-card: #1e293b;
+            --accent: #38bdf8;
+            --correct: #22c55e;
+            --wrong: #ef4444;
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+        }
+
+        * { box-sizing: border-box; transition: all 0.2s ease; }
+        body {
+            background-color: var(--bg-main);
+            color: var(--text-primary);
+            margin: 0;
+            font-family: 'Inter', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            overflow: hidden;
+        }
+
+        /* Layout Container */
+        #quiz-app {
+            width: 100%;
+            max-width: 800px;
+            padding: 20px;
+        }
+
+        .card {
+            background: var(--bg-card);
+            border-radius: 24px;
+            padding: 40px;
+            box-shadow: 0 25px 50px -12px rgba(0,0,0,0.5);
+            position: relative;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        /* Header Info */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .score-box {
+            background: var(--accent);
+            color: var(--bg-main);
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-weight: bold;
+        }
+
+        /* Question Content */
+        h2 { font-family: 'Space Grotesk', sans-serif; font-size: 24px; margin-bottom: 25px; }
+
+        .options-list { display: flex; flex-direction: column; gap: 12px; }
+
+        .option {
+            background: rgba(255,255,255,0.05);
+            border: 2px solid rgba(255,255,255,0.1);
+            padding: 16px 20px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 18px;
+            display: flex;
+            align-items: center;
+        }
+
+        .option:hover { border-color: var(--accent); background: rgba(56, 189, 248, 0.05); }
+
+        /* Status Classes */
+        .option.correct { background: var(--correct) !important; border-color: var(--correct) !important; color: white; animation: pop 0.3s; }
+        .option.wrong { background: var(--wrong) !important; border-color: var(--wrong) !important; color: white; animation: shake 0.4s; }
+        .option.reveal { border: 2px dashed var(--correct); color: var(--correct); font-weight: bold; }
+        .option.disabled { pointer-events: none; opacity: 0.7; }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-8px); }
+            75% { transform: translateX(8px); }
+        }
+        @keyframes pop {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        /* Controls */
+        .controls {
+            margin-top: 30px;
+            display: flex;
+            justify-content: flex-end;
+        }
+
+        /* Final Results */
+        .results { text-align: center; }
+        .big-score { font-size: 72px; font-weight: bold; color: var(--accent); margin: 20px 0; }
+        
+        .btn {
+            background: var(--accent);
+            color: var(--bg-main);
+            padding: 12px 30px;
+            border: none;
+            border-radius: 30px;
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        .btn:hover { filter: brightness(1.1); transform: translateY(-2px); }
+        .btn:active { transform: translateY(0); }
+
+        .hidden { display: none; }
+        .invisible { visibility: hidden; }
+    </style>
+</head>
+<body>
+
+<div id="quiz-app">
+    <!-- Intro Screen -->
+    <div id="intro" class="card">
+        <h1 style="font-family: 'Space Grotesk', sans-serif; color: var(--accent);">ICT & Cyber Security</h1>
+        <p>Welcome, Students! Prepare for the ICT Chapter 8 Assessment.</p>
+        <p>• 1 Mark per correct answer<br>• Correct answers revealed after mistakes</p>
+        <button class="btn" onclick="startQuiz()">START ASSESSMENT</button>
+    </div>
+
+    <!-- Quiz Screen -->
+    <div id="quiz-container" class="card hidden">
+        <div class="header">
+            <span id="q-count">Question 1/20</span>
+            <div class="score-box">Score: <span id="live-score">0</span></div>
+        </div>
+
+        <h2 id="question-text">Question loading...</h2>
+        
+        <div class="options-list" id="options-container">
+            <!-- Options injected by JS -->
+        </div>
+
+        <div class="controls">
+            <button id="next-btn" class="btn invisible" onclick="goToNextQuestion()">NEXT QUESTION ?</button>
+        </div>
+    </div>
+
+    <!-- Results Screen -->
+    <div id="result-container" class="card hidden results">
+        <h2>Assessment Complete!</h2>
+        <div class="big-score" id="final-score">0</div>
+        <p id="feedback-msg" style="font-size: 18px;"></p>
+        <button class="btn" onclick="location.reload()">RESTART QUIZ</button>
+    </div>
+</div>
+
+<script>
+    const questions = [
+        { q: "What does the acronym ICT stand for?", a: ["Information and Computer Technology", "Information and Communication Technology", "Internet and Communication Technology", "Information and Cyber Technology"], c: 1 },
+        { q: "Which branch of ethics studies the social impacts of IT?", a: ["Digital Law", "Computer Ethics", "Tech Philosophy", "Ethical Hacking"], c: 1 },
+        { q: "Which is a commandment from the Computer Ethics Institute?", a: ["Do not snoop in other people's files", "Share passwords for transparency", "Use pirated software", "Copying software is encouraged"], c: 0 },
+        { q: "Cybersecurity protects internet-connected systems from:", a: ["Overheating", "Electricity bills", "Attacks, theft, or unauthorized access", "System updates"], c: 2 },
+        { q: "In the 'CIA Triad', what does 'A' stand for?", a: ["Authority", "Accuracy", "Availability", "Accountability"], c: 2 },
+        { q: "Criminal activity using computers is defined as:", a: ["Cyber-ethics", "Cybercrime", "Tech-offense", "Digital Piracy"], c: 1 },
+        { q: "Acquiring info by disguising as a trustworthy source is:", a: ["Phishing", "Hacking", "Spying", "Tagging"], c: 0 },
+        { q: "Using the Internet to torture or harass individuals is:", a: ["Cybertheft", "Cyberstalking", "Cyberfraud", "Cyberbullying"], c: 1 },
+        { q: "A virus that replaces the original boot sector is a:", a: ["Boot Virus", "Macro Virus", "Stealth Virus", "Resident Virus"], c: 0 },
+        { q: "A computer worm differs from a virus because it does NOT need:", a: ["Internet", "A host program to spread", "Code", "Hard drive access"], c: 1 },
+        { q: "Which virus is known as a 'space filler'?", a: ["Cavity Virus", "Companion Virus", "Resident Virus", "Direct Action Virus"], c: 0 },
+        { q: "What software disguises itself as useful but grants backdoors?", a: ["Worm", "Trojan Horse", "Logic Bomb", "Rootkit"], c: 1 },
+        { q: "Which virus changes its byte sequence in every copy?", a: ["Polymorphic Virus", "Static Virus", "Resident Virus", "CMOS Virus"], c: 0 },
+        { q: "Sudden crashes can be a symptom of:", a: ["High RAM", "Virus infection", "Faster Processor", "Empty Recycle Bin"], c: 1 },
+        { q: "You should check which of these for viruses before use?", a: ["Keyboards", "Removable Disks", "Power Cables", "Screen Protectors"], c: 1 },
+        { q: "Intellectual Property (IP) refers to:", a: ["Real Estate", "Creations of the mind", "Public Parks", "Hardware"], c: 1 },
+        { q: "IP is divided into Copyright and:", a: ["Financial Property", "Industrial Property", "Personal Property", "Digital Property"], c: 1 },
+        { q: "Which key applies a digital signature?", a: ["Public Key", "Private Key", "Common Key", "Door Key"], c: 1 },
+        { q: "Nepal enacted the Electronic Transaction Act in:", a: ["2058 BS", "2061 BS", "2065 BS", "2070 BS"], c: 1 },
+        { q: "Who recognizes certifying authorities in Nepal?", a: ["Controller of Certifying Authorities", "Chief District Officer", "Police", "IT Ministry Secretary"], c: 0 }
+    ];
+
+    let currentQ = 0;
+    let score = 0;
+
+    function startQuiz() {
+        document.getElementById('intro').classList.add('hidden');
+        document.getElementById('quiz-container').classList.remove('hidden');
+        showQuestion();
+    }
+
+    function showQuestion() {
+        if (currentQ >= questions.length) {
+            showResults();
+            return;
+        }
+
+        const qData = questions[currentQ];
+        document.getElementById('q-count').innerText = `Question ${currentQ + 1}/${questions.length}`;
+        document.getElementById('question-text').innerText = qData.q;
+        
+        // Hide the next button
+        document.getElementById('next-btn').classList.add('invisible');
+
+        const container = document.getElementById('options-container');
+        container.innerHTML = '';
+        
+        qData.a.forEach((opt, index) => {
+            const div = document.createElement('div');
+            div.className = 'option';
+            div.innerText = opt;
+            div.onclick = () => selectOption(index);
+            container.appendChild(div);
+        });
+    }
+
+    function selectOption(index) {
+        const qData = questions[currentQ];
+        const options = document.querySelectorAll('.option');
+        
+        options.forEach(opt => opt.classList.add('disabled'));
+
+        if (index === qData.c) {
+            options[index].classList.add('correct');
+            score++;
+            document.getElementById('live-score').innerText = score;
+        } else {
+            options[index].classList.add('wrong');
+            options[qData.c].classList.add('reveal');
+        }
+
+        // Show the next button instead of auto-timing
+        document.getElementById('next-btn').classList.remove('invisible');
+    }
+
+    function goToNextQuestion() {
+        currentQ++;
+        showQuestion();
+    }
+
+    function showResults() {
+        document.getElementById('quiz-container').classList.add('hidden');
+        document.getElementById('result-container').classList.remove('hidden');
+        document.getElementById('final-score').innerText = `${score} / ${questions.length}`;
+        
+        let msg = "";
+        if (score === 20) msg = "Incredible! You are a Cyber Security Expert.";
+        else if (score >= 15) msg = "Great job! Very strong technical knowledge.";
+        else if (score >= 10) msg = "Good effort. Review the lesson and try again.";
+        else msg = "Keep studying! Focus on the 'Computer Ethics' and 'Cyber Law' sections.";
+        
+        document.getElementById('feedback-msg').innerText = msg;
+    }
+</script>
+
+</body>
+</html>
